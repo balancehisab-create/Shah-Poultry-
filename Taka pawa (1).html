@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>শাহ পোল্ট্রি রসিদ (নতুন ফুটার সহ)</title>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script> 
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tiro+Bangla:wght@400;700&display=swap');
+
+        body {
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding-top: 20px; 
+        }
+
+        #receipt-wrapper {
+            transform: scale(1);
+            transform-origin: top center; 
+            padding: 10px;
+            background-color: white; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+            margin-bottom: 20px; 
+        }
+        
+        #receipt-table {
+            border-collapse: collapse;
+            width: 200px; 
+            font-family: 'Tiro Bangla', sans-serif;
+            font-size: 16px; 
+            background-color: white;
+            border: 2px solid black; 
+            margin: 0; 
+        }
+        
+        td {
+            border: 1px solid black; 
+            padding: 8px 5px; 
+            text-align: center;
+            font-weight: 400;
+        }
+        
+        .main-header { font-size: 20px; font-weight: 700; }
+        .bold-text { font-weight: 700; }
+        .total-amount-row td { 
+            background-color: #e0f7fa; 
+            font-weight: 700; 
+            padding: 0; 
+            border-top: 2px solid black; 
+        }
+        .data-container { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 5px; box-sizing: border-box; }
+        .mobile-number-row { font-size: 14px; font-weight: 500; padding: 3px 5px; background-color: #f7f7f7; }
+        
+        /* নতুন ফুটার স্টাইল */
+        .footer-message td {
+            font-size: 12px; 
+            font-style: italic;
+            padding: 8px 5px;
+            border-top: 2px solid black; /* সুন্দর করে আলাদা করার জন্য */
+            border-bottom: none;
+            line-height: 1.3;
+        }
+        .footer-message .bold-footer-text {
+             font-weight: 700;
+             font-style: normal;
+        }
+
+        /* ইনপুট স্টাইল */
+        .input-cell input, .full-span-input input { 
+            padding: 3px; 
+            text-align: center;
+            font-size: 16px; 
+            border: none; 
+            box-sizing: border-box;
+            font-family: 'Tiro Bangla', sans-serif;
+        }
+        
+        .input-cell input { width: 90%; }
+        .full-span-input input { width: 95%; }
+
+        /* ইনপুট-এর বিকল্প স্প্যান স্টাইল */
+        .input-replacement-span {
+            font-size: 16px; 
+            font-weight: 400;
+            display: block; 
+            text-align: center;
+            padding: 3px;
+        }
+        
+        /* নাম ইনপুট ফিক্স */
+        #customer_name_input {
+            width: 90%;
+            text-align: left; 
+            padding-left: 5px;
+        }
+
+        /* বাটন ও স্ট্যাটাস স্টাইল */
+        .button-container { 
+            width: 200px; 
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            margin-bottom: 5px;
+            z-index: 10; 
+        }
+        #bluetoothStatus {
+            width: 200px;
+            font-weight: bold;
+            text-align: left;
+            padding: 5px 0;
+            color: #d32f2f;
+            font-size: 12px;
+            z-index: 10;
+        }
+
+        .action-button {
+            flex-grow: 1; 
+            padding: 6px 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #000;
+            border-radius: 3px;
+            transition: background-color 0.3s;
+            color: white;
+        }
+        
+        #connect-button { background-color: #673AB7; border-color: #4527A0; }
+        #print-and-reset-button { background-color: #00897b; border-color: #00695c; } 
+        #reset-button { background-color: #f44336; border-color: #D32F2F; }
+        .action-button:hover { opacity: 0.8; }
+        .action-button:disabled { background-color: #cccccc; cursor: not-allowed; border-color: #9e9e9e; }
+        .success { color: #4CAF50; }
+        .info { color: #03a9f4; }
+        .error { color: #d32f2f; }
+        
+        /* --- মোবাইল ভিউ ফিক্স --- */
+        @media only screen and (max-width: 400px) {
+            #receipt-wrapper {
+                width: 80vw; 
+                padding: 15px; 
+            }
+            
+            #receipt-table {
+                width: 100%; 
+                font-size: 18px; 
+            }
+
+            .main-header { font-size: 24px; }
+            
+            .button-container, #bluetoothStatus {
+                width: 80vw;
+            }
+        }
+        
+        /* --- প্রিন্ট ভিউ ফিক্স --- */
+        @media print {
+            #receipt-wrapper {
+                transform: scale(1); 
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                width: 200px; 
+            }
+            #receipt-table {
+                 width: 200px;
+            }
+            .button-container, #bluetoothStatus {
+                display: none; 
+            }
+            /* বর্তমান ব্যালেন্সের ঘর হাইলাইট করা */
+            #current-balance-cell {
+                 color: black !important;
+                 font-weight: 700 !important;
+            }
+            .total-amount-row td {
+                background-color: #ffffff; /* প্রিন্টের সময় ব্যাকগ্রাউন্ড সাদা করার জন্য */
+            }
+            /* প্রিন্টে ফুটার টেক্সট ছোট ও ইতালিক হবে না */
+            .footer-message td {
+                font-size: 14px;
+                font-style: normal;
+                border-top: 1px dashed black; 
+                border: none;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="receipt-wrapper">
+        <table id="receipt-table"> 
+            <tr><td colspan="2" class="main-header">শাহ পোল্ট্রি</td></tr>
+            
+            <tr class="mobile-number-row"><td colspan="2">মোবাইল: <span class="bold-text">০১৬২২ ০৩০ ৯৫৩</span></td></tr>
+            
+            <tr><td class="bold-text">ক্রেতার নাম:</td><td class="input-cell" id="name_cell_id"><input type="text" id="customer_name_input" placeholder="নাম লিখুন" value=""></td></tr>
+            
+            <tr><td colspan="2" id="current-date"></td></tr>
+            
+            <tr>
+                <td class="bold-text">পূর্বের ব্যালেন্স:</td>
+                <td class="input-cell" id="prev_balance_cell_id">
+                    <input type="number" id="prev_balance_input" name="prev_balance" oninput="calculateTotal()" placeholder="টাকা লিখুন" value=""> </td>
+            </tr>
+            <tr>
+                <td class="bold-text">পণ্য দিলাম:</td>
+                <td class="input-cell" id="given_goods_cell_id">
+                    <input type="number" id="given_goods_input" name="given_goods" oninput="calculateTotal()" placeholder="টাকা লিখুন" value=""> </td>
+            </tr>
+            <tr>
+                <td class="bold-text">জমা পেলাম:</td>
+                <td class="input-cell" id="amount_received_cell_id">
+                    <input type="number" id="amount_received_input" name="amount_received" oninput="calculateTotal()" placeholder="টাকা লিখুন" value=""> </td>
+            </tr>
+            
+            <tr class="total-amount-row">
+                <td class="bold-text">বর্তমান ব্যালেন্স:</td>
+                <td id="current-balance-cell" style="text-align: right;">
+                    <div class="data-container">
+                        <span class="bold-text"></span>
+                        <span id="total-amount"></span>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr class="footer-message">
+                <td colspan="2">
+                    শাহ পোল্ট্রি সাথে ব্যাবসা করার জন্য আপনাকে অভিনন্দন। <br>
+                    আপনার উজ্জ্বল ভবিষ্যৎ কামনা করি। <br>
+                    <span class="bold-footer-text">অবশ্যই রশিদ মিলিয়ে নিবেন।</span>
+                </td>
+            </tr>
+
+        </table>
+    </div> 
+    <div class="button-container">
+        <button id="connect-button" class="action-button">ব্লুটুথ কানেক্ট 📡</button>
+    </div>
+
+    <div class="button-container">
+        <button id="print-and-reset-button" class="action-button" onclick="printAndReset()" disabled>ট্রানস্যাকশন সম্পন্ন করুন (প্রিন্ট + রিসেট)</button>
+    </div>
+
+    <div class="button-container">
+        <button id="reset-button" class="action-button" onclick="resetInputs()" style="flex-grow: 2;">রিসেট করুন</button>
+    </div>
+    <p id="bluetoothStatus" class="info">স্ট্যাটাস: সংযোগ বিচ্ছিন্ন। প্রথমে কানেক্ট করুন।</p>
+
+    <script>
+        // --- গ্লোবাল ভেরিয়েবল ---
+        let originalNameInput = null;
+        let originalPrevBalanceInput = null;
+        let originalGivenGoodsInput = null;
+        let originalAmountReceivedInput = null;
+        
+        let nameCellRef = null;
+        let prevBalanceCellRef = null;
+        let givenGoodsCellRef = null;
+        let amountReceivedCellRef = null;
+
+        // --- রসিদ ফাংশন ---
+        function toBengaliNumber(number) {
+            const bengali = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(number).replace(/[0-9]/g, (digit) => bengali[digit]);
+        }
+        
+        function updateDate() {
+            const today = new Date();
+            const day = String(today.getDate()).padStart(2, '0');
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const year = today.getFullYear();
+            
+            const formattedDate = `${day}/${month}/${year}`;
+            document.getElementById('current-date').textContent = toBengaliNumber(formattedDate);
+        }
+
+        // 🆕 হিসাবের ফাংশন
+        function calculateTotal() {
+            // ইনপুট মানগুলি বের করা (যদি খালি থাকে তবে 0 ধরুন)
+            // ফাঁকা থাকলে parseFloat() NaN রিটার্ন করে, তাই '|| 0' ব্যবহার করে তা 0 ধরা হয়
+            const prevBalance = parseFloat(document.getElementById('prev_balance_input').value) || 0;
+            const givenGoods = parseFloat(document.getElementById('given_goods_input').value) || 0;
+            const amountReceived = parseFloat(document.getElementById('amount_received_input').value) || 0;
+            
+            // হিসাবের সূত্র: বর্তমান ব্যালেন্স = পূর্বের ব্যালেন্স + পণ্য দিলাম - জমা পেলাম
+            const currentTotal = prevBalance + givenGoods - amountReceived;
+            
+            const totalInBengali = toBengaliNumber(currentTotal.toFixed(2));
+            const totalAmountSpan = document.getElementById('total-amount');
+
+            totalAmountSpan.textContent = totalInBengali + " টাকা";
+
+            // নেগেটিভ ব্যালেন্স হলে রং পরিবর্তন
+            const balanceCell = document.getElementById('current-balance-cell');
+            if (currentTotal < 0) {
+                totalAmountSpan.style.color = 'red';
+                balanceCell.style.color = 'red';
+            } else {
+                totalAmountSpan.style.color = 'black';
+                balanceCell.style.color = 'black';
+            }
+
+            window.currentTotal = currentTotal.toFixed(2);
+            
+            // প্রিন্ট ও রিসেট বাটনটি সক্রিয় করা
+            const printAndResetButton = document.getElementById('print-and-reset-button');
+            // প্রিন্ট বাটন সক্রিয় হবে যদি ব্লুটুথ কানেক্ট থাকে এবং কোনো নতুন লেনদেন (পণ্য দিলাম বা জমা পেলাম) সম্পন্ন হয়
+            // যেহেতু ইনপুট ফাঁকা হতে পারে, তাই '|| 0' ব্যবহার করা হয়েছে
+            const hasNewTransaction = (parseFloat(document.getElementById('given_goods_input').value) || 0) !== 0 || (parseFloat(document.getElementById('amount_received_input').value) || 0) !== 0;
+
+            if (writeCharacteristic && hasNewTransaction) { 
+                printAndResetButton.disabled = false;
+            } else {
+                printAndResetButton.disabled = true;
+            }
+        }
+        
+        // 🖼️ ছবি তোলার আগে ইনপুটগুলিকে বাংলাতে রূপান্তর করার ফাংশন
+        function convertToBengaliForImage() {
+            const nameInput = document.getElementById('customer_name_input');
+            const prevBalanceInput = document.getElementById('prev_balance_input');
+            const givenGoodsInput = document.getElementById('given_goods_input');
+            const amountReceivedInput = document.getElementById('amount_received_input');
+            
+            // অরিজিনাল ইনপুট এলিমেন্ট সেভ করে রাখা হলো
+            originalNameInput = nameInput; 
+            originalPrevBalanceInput = prevBalanceInput;
+            originalGivenGoodsInput = givenGoodsInput;
+            originalAmountReceivedInput = amountReceivedInput;
+            
+
+            // সেলের রেফারেন্স সেভ 
+            nameCellRef = nameInput.parentElement; 
+            prevBalanceCellRef = prevBalanceInput.parentElement;
+            givenGoodsCellRef = givenGoodsInput.parentElement;
+            amountReceivedCellRef = amountReceivedInput.parentElement;
+            
+            // --- মানগুলি বের করা ---
+            const nameValue = nameInput.value || "---";
+            // খালি থাকলে 0 ধরুন
+            const prevBalanceValue = parseFloat(prevBalanceInput.value) || 0; 
+            const givenGoodsValue = parseFloat(givenGoodsInput.value) || 0;
+            const amountReceivedValue = parseFloat(amountReceivedInput.value) || 0;
+
+            // --- বাংলা রূপান্তর ---
+            const bengaliPrevBalance = toBengaliNumber(prevBalanceValue.toFixed(2));
+            const bengaliGivenGoods = toBengaliNumber(givenGoodsValue.toFixed(2));
+            const bengaliAmountReceived = toBengaliNumber(amountReceivedValue.toFixed(2));
+
+
+            // --- স্প্যান তৈরি ও প্রতিস্থাপন ---
+            
+            // Name
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = nameValue;
+            nameSpan.className = 'input-replacement-span';
+            nameSpan.style.textAlign = 'left'; 
+            nameSpan.style.paddingLeft = '5px';
+            nameCellRef.innerHTML = ''; 
+            nameCellRef.appendChild(nameSpan); 
+            
+            // Previous Balance
+            const prevBalanceSpan = document.createElement('span');
+            prevBalanceSpan.textContent = bengaliPrevBalance;
+            prevBalanceSpan.className = 'input-replacement-span';
+            prevBalanceCellRef.innerHTML = '';
+            prevBalanceCellRef.appendChild(prevBalanceSpan);
+
+            // Given Goods
+            const givenGoodsSpan = document.createElement('span');
+            givenGoodsSpan.textContent = bengaliGivenGoods;
+            givenGoodsSpan.className = 'input-replacement-span';
+            givenGoodsCellRef.innerHTML = '';
+            givenGoodsCellRef.appendChild(givenGoodsSpan);
+
+            // Amount Received
+            const amountReceivedSpan = document.createElement('span');
+            amountReceivedSpan.textContent = bengaliAmountReceived;
+            amountReceivedSpan.className = 'input-replacement-span';
+            amountReceivedCellRef.innerHTML = '';
+            amountReceivedCellRef.appendChild(amountReceivedSpan);
+        }
+
+        // ↩️ ছবি তোলার পরে ইনপুটগুলিকে ফিরিয়ে আনার ফাংশন
+        function revertInputs() {
+            if (originalNameInput && nameCellRef && originalPrevBalanceInput && originalGivenGoodsInput && originalAmountReceivedInput) {
+                
+                try {
+                    // Name ইনপুট ফিরিয়ে আনা হলো
+                    nameCellRef.innerHTML = '';
+                    nameCellRef.appendChild(originalNameInput);
+                    
+                    // Previous Balance ইনপুট ফিরিয়ে আনা হলো
+                    prevBalanceCellRef.innerHTML = '';
+                    prevBalanceCellRef.appendChild(originalPrevBalanceInput);
+
+                    // Given Goods ইনপুট ফিরিয়ে আনা হলো
+                    givenGoodsCellRef.innerHTML = '';
+                    givenGoodsCellRef.appendChild(originalGivenGoodsInput);
+
+                    // Amount Received ইনপুট ফিরিয়ে আনা হলো
+                    amountReceivedCellRef.innerHTML = '';
+                    amountReceivedCellRef.appendChild(originalAmountReceivedInput);
+                    
+                    // সফলভাবে রিভার্ট হলে গ্লোবাল ভেরিয়েবল নাল করে দিন
+                    originalNameInput = null;
+                    originalPrevBalanceInput = null;
+                    originalGivenGoodsInput = null;
+                    originalAmountReceivedInput = null;
+
+                    nameCellRef = null;
+                    prevBalanceCellRef = null;
+                    givenGoodsCellRef = null;
+                    amountReceivedCellRef = null;
+                } catch (e) {
+                     console.error("ইনপুট ফিরিয়ে আনার সময় ত্রুটি:", e.message);
+                }
+            }
+        }
+
+
+        function resetInputs() {
+            // নিশ্চিত করুন যে revertInputs() যদি চলমান থাকে তবে সেটা শেষ হোক
+            revertInputs(); 
+            
+            // ✅ ক্রেতার নাম: মান খালি হবে
+            document.getElementById('customer_name_input').value = ''; 
+
+            // ✅ অন্যান্য ঘর: মান খালি হবে (যাতে প্লেসহোল্ডার দেখা যায়)
+            document.getElementById('prev_balance_input').value = ''; // পরিবর্তন করা হয়েছে
+            document.getElementById('given_goods_input').value = ''; // পরিবর্তন করা হয়েছে
+            document.getElementById('amount_received_input').value = ''; // পরিবর্তন করা হয়েছে
+
+            calculateTotal(); 
+        }
+
+        // 🆕 প্রিন্ট করুন এবং রিসেট করুন ফাংশনটি
+        async function printAndReset() {
+            // প্রথমে প্রিন্ট করার চেষ্টা
+            await printReceiptAsImage(); 
+
+            // প্রিন্ট প্রক্রিয়া শেষ হলে বা ত্রুটি হলে, ফর্ম রিসেট করুন
+            resetInputs();
+        }
+        
+        // --- Web Bluetooth ফাংশনগুলি (প্রিন্টিং সিস্টেম) ---
+        const SERVICE_UUID = '000018f0-0000-1000-8000-00805f9b34fb'; 
+        const WRITE_CHARACTERISTIC_UUID = '00002af1-0000-1000-8000-00805f9b34fb';
+        const MAX_CHUNK_SIZE = 512; 
+
+        let gattServer;
+        let writeCharacteristic;
+
+        const connectButton = document.getElementById('connect-button');
+        const printAndResetButton = document.getElementById('print-and-reset-button'); 
+        const statusMessage = document.getElementById('bluetoothStatus');
+
+        function updateStatus(message, className) {
+            statusMessage.textContent = 'স্ট্যাটাস: ' + message;
+            statusMessage.className = className || 'error';
+        }
+
+        connectButton.addEventListener('click', async () => {
+            if (!navigator.bluetooth) {
+                updateStatus('আপনার ব্রাউজার Web Bluetooth সমর্থন করে না। (HTTPS সংযোগ আবশ্যক)', 'error');
+                return;
+            }
+
+            updateStatus('প্রিন্টার খুঁজছে...', 'info');
+            
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ services: [SERVICE_UUID] }], 
+                    optionalServices: [SERVICE_UUID] 
+                });
+
+                device.addEventListener('gattserverdisconnected', () => {
+                    updateStatus(`কানেকশন বিচ্ছিন্ন হয়েছে। আবার কানেক্ট করুন।`, 'error');
+                    printAndResetButton.disabled = true;
+                    writeCharacteristic = null;
+                });
+                
+                gattServer = await device.gatt.connect();
+                
+                const service = await gattServer.getPrimaryService(SERVICE_UUID);
+                writeCharacteristic = await service.getCharacteristic(WRITE_CHARACTERISTIC_UUID);
+
+                updateStatus(`${device.name} এর সাথে সংযুক্ত! প্রিন্টিং-এর জন্য প্রস্তুত।`, 'success');
+                // কানেক্ট হলে যদি কোনো নতুন লেনদেন থাকে তবে বাটন চালু হবে
+                const givenGoods = parseFloat(document.getElementById('given_goods_input').value) || 0;
+                const amountReceived = parseFloat(document.getElementById('amount_received_input').value) || 0;
+
+                if (givenGoods !== 0 || amountReceived !== 0) {
+                    printAndResetButton.disabled = false;
+                }
+
+            } catch (error) {
+                updateStatus(`কানেকশন ব্যর্থ: ${error.message}`, 'error');
+                printAndResetButton.disabled = true;
+                writeCharacteristic = null;
+                console.error('ব্লুটুথ কানেকশন ত্রুটি:', error);
+            }
+        });
+
+        function ImageDataToThermalPrinterCommand(imageData) {
+            const width = imageData.width;
+            const height = imageData.height;
+            const bytes = new Uint8Array(width * height); 
+
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const i = (y * width + x) * 4; 
+                    const r = imageData.data[i];
+                    const g = imageData.data[i + 1];
+                    const b = imageData.data[i + 2];
+                    
+                    bytes[y * width + x] = ((r + g + b) / 3 < 128) ? 1 : 0; 
+                }
+            }
+
+            const chunks = [];
+            const lineBytes = Math.ceil(width / 8); 
+            
+            const imageHeader = new Uint8Array([
+                0x1D, 0x76, 0x30, 
+                0x00,             
+                lineBytes % 256,  
+                Math.floor(lineBytes / 256), 
+                0x01,             
+                0x00              
+            ]);
+
+            for (let y = 0; y < height; y++) {
+                const line = new Uint8Array(lineBytes);
+                for (let x = 0; x < width; x++) {
+                    if (bytes[y * width + x]) {
+                        line[Math.floor(x / 8)] |= (0x80 >> (x % 8)); 
+                    }
+                }
+                
+                const lineData = new Uint8Array(imageHeader.length + line.length);
+                lineData.set(imageHeader);
+                lineData.set(line, imageHeader.length);
+                chunks.push(lineData);
+            }
+            
+            return chunks;
+        }
+        
+
+        // 🖼️ প্রধান ইমেজ প্রিন্ট ফাংশন (ফিক্সড)
+        async function printReceiptAsImage() {
+            if (!writeCharacteristic) {
+                updateStatus('প্রথমে ব্লুটুথ প্রিন্টার কানেক্ট করুন!', 'error');
+                return;
+            }
+
+            updateStatus('রসিদ ছবিতে রূপান্তর করছে...', 'info');
+
+            try {
+                // ইমেজ ক্যাপচারের আগে ইনপুটগুলিকে বাংলায় কনভার্ট করুন
+                convertToBengaliForImage(); 
+                
+                const tableElement = document.getElementById('receipt-table');
+                
+                // প্রিন্টের জন্য স্কেল 1.8 
+                const canvas = await html2canvas(tableElement, { 
+                    scale: 1.8, 
+                    backgroundColor: '#ffffff'
+                });
+                
+                // ইমেজ ক্যাপচারের পরে ইনপুটগুলিকে আবার ইনপুট ফিল্ডে ফিরিয়ে আনুন
+                revertInputs(); 
+                
+                const context = canvas.getContext('2d');
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+
+                const imageLineCommands = ImageDataToThermalPrinterCommand(imageData);
+                
+                // 1. ইনিশিয়ালাইজ
+                const initCommands = new Uint8Array([
+                    0x1B, 0x40, // Initialize printer
+                ]);
+                await writeCharacteristic.writeValue(initCommands);
+
+                updateStatus(`ছবি প্রিন্টারে পাঠানো হচ্ছে (${imageLineCommands.length} লাইন)...`, 'info');
+
+                // 2. প্রতিটি ইমেজ লাইন কমান্ড ক্রমান্বয়ে পাঠানো
+                for (let i = 0; i < imageLineCommands.length; i++) {
+                    const command = imageLineCommands[i];
+                    await writeCharacteristic.writeValue(command);
+                    await new Promise(resolve => setTimeout(resolve, 2)); 
+
+                    if (i % 50 === 0) {
+                        updateStatus(`ছবি প্রিন্টারে পাঠানো হচ্ছে (${i + 1} / ${imageLineCommands.length} লাইন)...`, 'info');
+                    }
+                }
+
+                // 3. কাট কমান্ড পাঠানো
+                const cutCommands = new Uint8Array([
+                    0x0A, 0x0A, 0x0A, 0x0A, 0x0A, 
+                    0x1D, 0x56, 0x01 
+                ]);
+                await writeCharacteristic.writeValue(cutCommands);
+
+
+                updateStatus('ইমেজ প্রিন্টিং সম্পন্ন হয়েছে! ✅', 'success');
+                
+            } catch (error) {
+                // ত্রুটি হলেও ইনপুটগুলি ফিরিয়ে আনতে হবে
+                revertInputs(); 
+                updateStatus(`ইমেজ প্রিন্টিং ত্রুটি: ${error.message}`, 'error');
+                console.error('ইমেজ প্রিন্টিং ব্যর্থ:', error);
+            }
+        }
+
+        // --- প্রাথমিক লোড ---
+        updateDate();
+        calculateTotal(); 
+    </script>
+
+</body>
+</html>
